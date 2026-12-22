@@ -1,9 +1,10 @@
-# Laundry Kilat API
-REST API untuk aplikasi Laundry Kilat (Express.js + MySQL + JWT).
+# Laundry Kilat API - Pengembangan Web Service (PWS)
+REST API untuk aplikasi Laundry Kilat (Express.js + MySQL + JWT). Repository ini melanjutkan API yang dipakai aplikasi Android pada Project Akhir PAM.
 
 **Nama:** Wildhan Valerian
 **NIM:** (20240140180)
-**Repository Mobile:** 0180_LaundryKilat
+**Repository Mobile (PAM):** 0180_LaundryKilat
+**Repository API awal (PAM):** 0180_API_LaundryKilat
 
 ## Cara Menjalankan
 1. Jalankan XAMPP (MySQL), lalu import `database/schema.sql` lewat phpMyAdmin
@@ -13,6 +14,17 @@ REST API untuk aplikasi Laundry Kilat (Express.js + MySQL + JWT).
 
 Semua endpoint selain register/login/refresh/logout memakai header `Authorization: Bearer <accessToken>`.
 Format respons: `{ "message": "...", "data": ... }`
+
+## Kode Status
+| Kode | Arti |
+|---|---|
+| 200 / 201 | Berhasil / data berhasil dibuat |
+| 400 | Input, ID, atau format JSON tidak valid |
+| 401 | Token tidak ada, tidak valid, atau kedaluwarsa |
+| 403 | Role tidak punya akses |
+| 404 | Data atau endpoint tidak ditemukan |
+| 409 | Data bentrok (sudah terdaftar atau masih dipakai) |
+| 500 | Kesalahan server (detailnya hanya dicatat di log server) |
 
 ## Endpoint
 ### Auth
@@ -31,7 +43,7 @@ Format respons: `{ "message": "...", "data": ... }`
 | GET | /api/layanan/:id | Login | Detail layanan |
 | POST | /api/layanan | Admin | Tambah layanan |
 | PUT | /api/layanan/:id | Admin | Ubah layanan |
-| DELETE | /api/layanan/:id | Admin | Hapus (ditolak jika dipakai pesanan aktif) |
+| DELETE | /api/layanan/:id | Admin | Hapus (ditolak jika pernah dipakai pesanan) |
 
 ### Alamat
 | Method | Endpoint | Akses | Keterangan |
@@ -40,7 +52,7 @@ Format respons: `{ "message": "...", "data": ... }`
 | GET | /api/alamat/:id | Pelanggan | Detail alamat |
 | POST | /api/alamat | Pelanggan | Tambah alamat |
 | PUT | /api/alamat/:id | Pelanggan | Ubah alamat |
-| DELETE | /api/alamat/:id | Pelanggan | Hapus (ditolak jika dipakai pesanan aktif) |
+| DELETE | /api/alamat/:id | Pelanggan | Hapus (ditolak jika pernah dipakai pesanan) |
 
 ### Pesanan
 | Method | Endpoint | Akses | Keterangan |
@@ -89,4 +101,11 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Alur status & log status** (`18ad9a2`, `f16fbd5`): helper error HTTP, aturan alur status pesanan, pencatatan otomatis ke tabel `log_status`.
 - **CRUDS Pesanan** (`3c57c7e`, `c28accc`): buat, lihat, cari, filter status, ubah, batal, hapus; total harga = berat × harga/kg dan estimasi selesai dihitung otomatis; hak akses per role.
 - **CRUDS Jadwal Antar-Jemput** (`b9b78b9`, `fe946c3`): admin menugaskan kurir; kurir mengubah status jadwal sehingga status pesanan ikut berubah.
-- **CRUDS Pengguna & Kurir** (`fb16fb0`, `HASH_ROUTE_PENGGUNA`, `HASH_APP_JS`): admin mengelola akun kurir/admin/pelanggan, pendaftaran route pesanan, jadwal, dan pengguna.
+- **CRUDS Pengguna & Kurir** (`fb16fb0`, `243458d`, `9563363`): admin mengelola akun kurir/admin/pelanggan, pendaftaran route pesanan, jadwal, dan pengguna.
+
+### Progress PWS
+**22 Desember 2026: validasi dan error handling**
+- **Error handling terpusat** (`HASH_1`, `HASH_4`): error database diterjemahkan ke kode 400/409, detail error 500 tidak dikirim ke client, endpoint yang tidak ada dan JSON rusak dijawab dengan format yang sama.
+- **Validasi auth dan pengguna** (`HASH_2`): input wajib berupa teks, refresh token ditolak jika akunnya sudah dihapus.
+- **Perbaikan layanan, alamat, pesanan, dan jadwal** (`HASH_3`): layanan dan alamat yang pernah dipakai pesanan tidak bisa dihapus, server tidak berhenti saat database mati.
+- **Validasi parameter ID** (`HASH_5`): ID harus bilangan bulat positif.
