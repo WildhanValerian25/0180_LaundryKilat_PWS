@@ -42,7 +42,7 @@ exports.create = async (req, res) => {
     const role = req.body.role || 'kurir';
     if (!nama || !email || !password) throw httpError(400, 'Nama, email, dan password wajib diisi');
     if (!EMAIL_REGEX.test(email)) throw httpError(400, 'Format email tidak valid');
-    if (password.length < 6) throw httpError(400, 'Password minimal 6 karakter');
+    if (typeof password !== 'string' || password.length < 6) throw httpError(400, 'Password minimal 6 karakter');
     if (!ROLE_VALID.includes(role)) throw httpError(400, 'Role tidak valid');
 
     const [cek] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
@@ -84,7 +84,7 @@ exports.update = async (req, res) => {
 
     let hash = lama.password;
     if (req.body.password) {
-      if (req.body.password.length < 6) throw httpError(400, 'Password minimal 6 karakter');
+      if (typeof req.body.password !== 'string' || req.body.password.length < 6) throw httpError(400, 'Password minimal 6 karakter');
       hash = await bcrypt.hash(req.body.password, 10);
     }
 

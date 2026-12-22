@@ -1,7 +1,11 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
+const { kirimError } = require('../utils/httpError');
 const { generateAccessToken, generateRefreshToken } = require('../utils/token');
+
+// Semua nilai harus berupa teks dan tidak kosong
+const teksTerisi = (...nilai) => nilai.every((n) => typeof n === 'string' && n.trim() !== '');
 
 const REFRESH_DAYS = 7;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -9,7 +13,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 exports.register = async (req, res) => {
   try {
     const { nama, email, password, no_hp } = req.body;
-    if (!nama || !email || !password) {
+    if (!teksTerisi(nama, email, password)) {
       return res.status(400).json({ message: 'Nama, email, dan password wajib diisi', data: null });
     }
     if (!EMAIL_REGEX.test(email)) {
@@ -32,14 +36,14 @@ exports.register = async (req, res) => {
       data: { id: hasil.insertId, nama, email, role: 'pelanggan' },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
+    if (!teksTerisi(email, password)) {
       return res.status(400).json({ message: 'Email dan password wajib diisi', data: null });
     }
     const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
@@ -63,14 +67,14 @@ exports.login = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
 exports.refresh = async (req, res) => {
   try {
     const { refreshToken } = req.body;
-    if (!refreshToken) {
+    if (!teksTerisi(refreshToken)) {
       return res.status(400).json({ message: 'Refresh token wajib dikirim', data: null });
     }
     const [rows] = await pool.query(
@@ -86,18 +90,25 @@ exports.refresh = async (req, res) => {
       return res.status(401).json({ message: 'Refresh token kedaluwarsa', data: null });
     }
     const [users] = await pool.query('SELECT id, role FROM users WHERE id = ?', [payload.id]);
+    if (users.length === 0) {
+      return res.status(401).json({ message: 'Akun sudah tidak ada', data: null });
+    }
     return res.json({ message: 'Token diperbarui', data: { accessToken: generateAccessToken(users[0]) } });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
 exports.logout = async (req, res) => {
   try {
-    await pool.query('DELETE FROM refresh_tokens WHERE token = ?', [req.body.refreshToken]);
+    const { refreshToken } = req.body;
+    if (!teksTerisi(refreshToken)) {
+      return res.status(400).json({ message: 'Refresh token wajib dikirim', data: null });
+    }
+    await pool.query('DELETE FROM refresh_tokens WHERE token = ?', [refreshToken]);
     return res.json({ message: 'Logout berhasil', data: null });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -106,8 +117,11 @@ exports.me = async (req, res) => {
     const [rows] = await pool.query(
       'SELECT id, nama, email, no_hp, role FROM users WHERE id = ?', [req.user.id]
     );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Akun tidak ditemukan', data: null });
+    }
     return res.json({ message: 'Data user', data: rows[0] });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
