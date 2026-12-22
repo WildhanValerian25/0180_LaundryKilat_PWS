@@ -6,6 +6,7 @@ const alamatRoutes = require('./routes/alamatRoutes');
 const pesananRoutes = require('./routes/pesananRoutes');
 const jadwalRoutes = require('./routes/jadwalRoutes');
 const penggunaRoutes = require('./routes/penggunaRoutes');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -20,5 +21,9 @@ app.use('/api/alamat', alamatRoutes);
 app.use('/api/pesanan', pesananRoutes);
 app.use('/api/jadwal', jadwalRoutes);
 app.use('/api/pengguna', penggunaRoutes);
+
+// Harus paling bawah: menangani request yang tidak cocok dan error yang lolos
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
