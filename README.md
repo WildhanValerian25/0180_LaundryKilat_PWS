@@ -133,8 +133,8 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Validasi parameter ID** (`f823de2`): ID harus bilangan bulat positif.
 
 **22 Desember 2026: PostgreSQL dan layered architecture**
-- **PostgreSQL dan Sequelize** (`HASH_6`, `HASH_7`, `HASH_8`, `HASH_9`): konfigurasi, migration 7 tabel, model dan relasi, serta seeder data awal.
-- **Validasi dan error terpusat** (`HASH_10`): semua error berakhir di satu errorHandler, controller tidak perlu try/catch.
-- **Repository** (`HASH_11`): semua query dipindah ke satu lapisan.
-- **Service dan controller** (`HASH_12`, `HASH_13`, `HASH_14`): aturan bisnis dipisah dari controller, perubahan status memakai transaksi dan penguncian baris.
-- **Pembersihan** (`HASH_15`): koneksi dan skema MySQL lama dihapus.
+- **PostgreSQL dan Sequelize** (`42b46fb`, `ad00293`, `3914080`, `0ad36c1`): konfigurasi, migration 7 tabel, model dan relasi, serta seeder data awal.
+- **Validasi dan error terpusat** (`5c246c6`): semua error berakhir di satu errorHandler, controller tidak perlu try/catch.
+- **Repository** (`ec437e3`): semua query dipindah ke satu lapisan.
+- **Service dan controller** (`ed24e79`, `8012404`, `8eccc79`): aturan bisnis dipisah dari controller, perubahan status memakai transaksi dan penguncian baris.
+- **Pembersihan** (`0e3759a`): koneksi dan skema MySQL lama dihapus.
