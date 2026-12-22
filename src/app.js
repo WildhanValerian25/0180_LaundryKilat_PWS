@@ -1,16 +1,23 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const authRoutes = require('./routes/authRoutes');
 const layananRoutes = require('./routes/layananRoutes');
 const alamatRoutes = require('./routes/alamatRoutes');
 const pesananRoutes = require('./routes/pesananRoutes');
 const jadwalRoutes = require('./routes/jadwalRoutes');
 const penggunaRoutes = require('./routes/penggunaRoutes');
+const { batasRequest } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Supaya IP asli pengguna terbaca saat server berada di belakang Nginx
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
+
+app.use(helmet());
 app.use(cors());
+app.use('/api', batasRequest);
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Laundry Kilat API berjalan' }));
