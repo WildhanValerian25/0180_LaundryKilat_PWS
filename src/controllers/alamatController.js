@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { kirimError } = require('../utils/httpError');
 
 // GET /api/alamat?search= (milik pelanggan yang login)
 exports.getAll = async (req, res) => {
@@ -10,7 +11,7 @@ exports.getAll = async (req, res) => {
     );
     return res.json({ message: 'Daftar alamat', data: rows });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -21,7 +22,7 @@ exports.getById = async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ message: 'Alamat tidak ditemukan', data: null });
     return res.json({ message: 'Detail alamat', data: rows[0] });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -41,7 +42,7 @@ exports.create = async (req, res) => {
       data: { id: hasil.insertId, user_id: req.user.id, label, alamat_lengkap, catatan: catatan || null },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -59,24 +60,25 @@ exports.update = async (req, res) => {
     if (hasil.affectedRows === 0) return res.status(404).json({ message: 'Alamat tidak ditemukan', data: null });
     return res.json({ message: 'Alamat berhasil diubah', data: { id: Number(req.params.id), label, alamat_lengkap, catatan } });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
 // DELETE /api/alamat/:id
 exports.remove = async (req, res) => {
   try {
-    const [aktif] = await pool.query(
-      "SELECT COUNT(*) AS jumlah FROM pesanan WHERE alamat_id = ? AND status NOT IN ('selesai','dibatalkan')",
-      [req.params.id]
+    // Riwayat pesanan tetap membutuhkan data alamat, jadi yang pernah dipakai tidak boleh dihapus
+    const [dipakai] = await pool.query(
+      'SELECT COUNT(*) AS jumlah FROM pesanan WHERE alamat_id = ? AND pelanggan_id = ?',
+      [req.params.id, req.user.id]
     );
-    if (aktif[0].jumlah > 0) {
-      return res.status(409).json({ message: 'Alamat sedang dipakai pesanan aktif', data: null });
+    if (dipakai[0].jumlah > 0) {
+      return res.status(409).json({ message: 'Alamat tidak bisa dihapus karena sudah dipakai pesanan', data: null });
     }
     const [hasil] = await pool.query('DELETE FROM alamat WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
     if (hasil.affectedRows === 0) return res.status(404).json({ message: 'Alamat tidak ditemukan', data: null });
     return res.json({ message: 'Alamat berhasil dihapus', data: null });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };

@@ -98,8 +98,9 @@ exports.getLog = async (req, res) => {
 
 // POST /api/pesanan  (pelanggan membuat pesanan)
 exports.create = async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const { layanan_id, alamat_id, catatan } = req.body;
     if (!layanan_id || !alamat_id) throw httpError(400, 'Layanan dan alamat wajib dipilih');
 
@@ -121,10 +122,10 @@ exports.create = async (req, res) => {
       data: { id: hasil.insertId, layanan_id, alamat_id, status: 'menunggu_jemput', catatan: catatan || null },
     });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     return kirimError(res, err);
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 };
 
@@ -179,8 +180,9 @@ exports.update = async (req, res) => {
 
 // PATCH /api/pesanan/:id/status  (admin menggeser status sesuai alur)
 exports.updateStatus = async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const { status, keterangan } = req.body;
     if (!STATUS_VALID.includes(status)) throw httpError(400, 'Status tidak valid');
 
@@ -194,27 +196,28 @@ exports.updateStatus = async (req, res) => {
     await conn.commit();
     return res.json({ message: 'Status pesanan diperbarui', data: { id: pesanan.id, status } });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     return kirimError(res, err);
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 };
 
 // PATCH /api/pesanan/:id/batal  (pelanggan membatalkan sebelum dijemput)
 exports.batal = async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const pesanan = await ambilPesanan(req.params.id, req.user);
     await conn.beginTransaction();
     await ubahStatus(conn, pesanan, 'dibatalkan', req.user.id, req.body.keterangan || 'Dibatalkan pelanggan');
     await conn.commit();
     return res.json({ message: 'Pesanan dibatalkan', data: { id: pesanan.id, status: 'dibatalkan' } });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     return kirimError(res, err);
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 };
 

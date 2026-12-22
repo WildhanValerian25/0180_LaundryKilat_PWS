@@ -135,8 +135,9 @@ exports.update = async (req, res) => {
 // PATCH /api/jadwal/:id/status  (kurir: dijadwalkan -> berjalan -> selesai)
 // Status pesanan ikut berubah otomatis dan tercatat di log_status
 exports.updateStatus = async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const { status, foto_bukti } = req.body;
     const jadwal = await ambilJadwal(req.params.id, req.user);
     if (ALUR_JADWAL[jadwal.status] !== status) {
@@ -162,10 +163,10 @@ exports.updateStatus = async (req, res) => {
       data: { id: jadwal.id, status, status_pesanan: statusPesananBaru || jadwal.status_pesanan },
     });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     return kirimError(res, err);
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 };
 

@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { kirimError } = require('../utils/httpError');
 
 const validasi = ({ nama_layanan, durasi_jam, harga_per_kg }) => {
   if (!nama_layanan || !String(nama_layanan).trim()) return 'Nama layanan wajib diisi';
@@ -17,7 +18,7 @@ exports.getAll = async (req, res) => {
     );
     return res.json({ message: 'Daftar layanan', data: rows });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -28,7 +29,7 @@ exports.getById = async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ message: 'Layanan tidak ditemukan', data: null });
     return res.json({ message: 'Detail layanan', data: rows[0] });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -47,7 +48,7 @@ exports.create = async (req, res) => {
       data: { id: hasil.insertId, nama_layanan, durasi_jam, harga_per_kg, deskripsi: deskripsi || null },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
@@ -64,24 +65,25 @@ exports.update = async (req, res) => {
     if (hasil.affectedRows === 0) return res.status(404).json({ message: 'Layanan tidak ditemukan', data: null });
     return res.json({ message: 'Layanan berhasil diubah', data: { id: Number(req.params.id), ...req.body } });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
 
 // DELETE /api/layanan/:id (admin)
 exports.remove = async (req, res) => {
   try {
-    const [aktif] = await pool.query(
-      "SELECT COUNT(*) AS jumlah FROM pesanan WHERE layanan_id = ? AND status NOT IN ('selesai','dibatalkan')",
+    // Riwayat pesanan tetap membutuhkan data layanan, jadi yang pernah dipakai tidak boleh dihapus
+    const [dipakai] = await pool.query(
+      'SELECT COUNT(*) AS jumlah FROM pesanan WHERE layanan_id = ?',
       [req.params.id]
     );
-    if (aktif[0].jumlah > 0) {
-      return res.status(409).json({ message: 'Layanan sedang dipakai pesanan aktif', data: null });
+    if (dipakai[0].jumlah > 0) {
+      return res.status(409).json({ message: 'Layanan tidak bisa dihapus karena sudah dipakai pesanan', data: null });
     }
     const [hasil] = await pool.query('DELETE FROM layanan_express WHERE id = ?', [req.params.id]);
     if (hasil.affectedRows === 0) return res.status(404).json({ message: 'Layanan tidak ditemukan', data: null });
     return res.json({ message: 'Layanan berhasil dihapus', data: null });
   } catch (err) {
-    return res.status(500).json({ message: err.message, data: null });
+    return kirimError(res, err);
   }
 };
