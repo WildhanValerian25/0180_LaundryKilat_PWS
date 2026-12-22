@@ -1,5 +1,5 @@
 # Laundry Kilat API - Pengembangan Web Service (PWS)
-REST API untuk aplikasi Laundry Kilat (Express.js + MySQL + JWT). Repository ini melanjutkan API yang dipakai aplikasi Android pada Project Akhir PAM.
+REST API untuk aplikasi Laundry Kilat (Express.js + PostgreSQL + Sequelize + JWT). Repository ini melanjutkan API yang dipakai aplikasi Android pada Project Akhir PAM, lalu database-nya dipindah dari MySQL ke PostgreSQL.
 
 **Nama:** Wildhan Valerian
 **NIM:** (20240140180)
@@ -7,10 +7,32 @@ REST API untuk aplikasi Laundry Kilat (Express.js + MySQL + JWT). Repository ini
 **Repository API awal (PAM):** 0180_API_LaundryKilat
 
 ## Cara Menjalankan
-1. Jalankan XAMPP (MySQL), lalu import `database/schema.sql` lewat phpMyAdmin
-2. Salin `.env.example` menjadi `.env`, isi `JWT_ACCESS_SECRET` dan `JWT_REFRESH_SECRET`
-3. `npm install` lalu `npm run dev`
+1. Pastikan PostgreSQL menyala
+2. Salin `.env.example` menjadi `.env`, lalu isi password PostgreSQL, secret JWT, dan `SEED_PASSWORD`
+3. Jalankan:
+```bash
+npm install
+npm run db:create
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 4. Server berjalan di `http://localhost:3000`
+
+Seeder membuat 3 layanan dan 3 akun awal: `admin@kilat.com`, `kurir@kilat.com`, `pelanggan@kilat.com`. Password-nya sesuai `SEED_PASSWORD`.
+
+## Arsitektur
+```
+request -> routes -> middleware -> controller -> service -> repository -> model -> PostgreSQL
+```
+| Lapisan | Folder | Tanggung jawab |
+|---|---|---|
+| Route | `src/routes` | Memetakan URL dan role yang boleh mengakses |
+| Middleware | `src/middleware` | Cek token, role, parameter ID, dan error |
+| Controller | `src/controllers` | Membaca request dan mengirim respons |
+| Service | `src/services` | Validasi, aturan bisnis, dan transaksi |
+| Repository | `src/repositories` | Satu-satunya tempat query ke database |
+| Model | `src/models` | Bentuk tabel dan relasi |
 
 Semua endpoint selain register/login/refresh/logout memakai header `Authorization: Bearer <accessToken>`.
 Format respons: `{ "message": "...", "data": ... }`
@@ -105,7 +127,14 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 
 ### Progress PWS
 **22 Desember 2026: validasi dan error handling**
-- **Error handling terpusat** (`HASH_1`, `HASH_4`): error database diterjemahkan ke kode 400/409, detail error 500 tidak dikirim ke client, endpoint yang tidak ada dan JSON rusak dijawab dengan format yang sama.
-- **Validasi auth dan pengguna** (`HASH_2`): input wajib berupa teks, refresh token ditolak jika akunnya sudah dihapus.
-- **Perbaikan layanan, alamat, pesanan, dan jadwal** (`HASH_3`): layanan dan alamat yang pernah dipakai pesanan tidak bisa dihapus, server tidak berhenti saat database mati.
-- **Validasi parameter ID** (`HASH_5`): ID harus bilangan bulat positif.
+- **Error handling terpusat** (`da907ca`, `04771dc`): error database diterjemahkan ke kode 400/409, detail error 500 tidak dikirim ke client, endpoint yang tidak ada dan JSON rusak dijawab dengan format yang sama.
+- **Validasi auth dan pengguna** (`e08b988`): input wajib berupa teks, refresh token ditolak jika akunnya sudah dihapus.
+- **Perbaikan layanan, alamat, pesanan, dan jadwal** (`4a349ac`): layanan dan alamat yang pernah dipakai pesanan tidak bisa dihapus, server tidak berhenti saat database mati.
+- **Validasi parameter ID** (`f823de2`): ID harus bilangan bulat positif.
+
+**22 Desember 2026: PostgreSQL dan layered architecture**
+- **PostgreSQL dan Sequelize** (`HASH_6`, `HASH_7`, `HASH_8`, `HASH_9`): konfigurasi, migration 7 tabel, model dan relasi, serta seeder data awal.
+- **Validasi dan error terpusat** (`HASH_10`): semua error berakhir di satu errorHandler, controller tidak perlu try/catch.
+- **Repository** (`HASH_11`): semua query dipindah ke satu lapisan.
+- **Service dan controller** (`HASH_12`, `HASH_13`, `HASH_14`): aturan bisnis dipisah dari controller, perubahan status memakai transaksi dan penguncian baris.
+- **Pembersihan** (`HASH_15`): koneksi dan skema MySQL lama dihapus.
