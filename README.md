@@ -28,7 +28,7 @@ request -> routes -> middleware -> controller -> service -> repository -> model 
 | Lapisan | Folder | Tanggung jawab |
 |---|---|---|
 | Route | `src/routes` | Memetakan URL dan role yang boleh mengakses |
-| Middleware | `src/middleware` | Cek token, role, parameter ID, dan error |
+| Middleware | `src/middleware` | Rate limiting, cek token, role, parameter ID, dan error |
 | Controller | `src/controllers` | Membaca request dan mengirim respons |
 | Service | `src/services` | Validasi, aturan bisnis, dan transaksi |
 | Repository | `src/repositories` | Satu-satunya tempat query ke database |
@@ -46,7 +46,28 @@ Format respons: `{ "message": "...", "data": ... }`
 | 403 | Role tidak punya akses |
 | 404 | Data atau endpoint tidak ditemukan |
 | 409 | Data bentrok (sudah terdaftar atau masih dipakai) |
+| 429 | Terlalu banyak request atau percobaan login |
 | 500 | Kesalahan server (detailnya hanya dicatat di log server) |
+
+## Rate Limiting
+| Batas | Berlaku untuk | Pengaturan di `.env` |
+|---|---|---|
+| 500 request per 15 menit per IP | Semua `/api` | `BATAS_REQUEST` |
+| 10 login gagal per 15 menit per IP | `/api/auth/login` | `BATAS_LOGIN_GAGAL` |
+
+Login yang berhasil tidak mengurangi jatah. Jika batas habis, API menjawab 429.
+
+## Testing
+Test memakai Jest dan Supertest, dengan database terpisah `<DB_NAME>_test` yang dibuat otomatis.
+```bash
+npm test                 # semua test
+npm run test:unit        # hanya unit test, tanpa database
+npm run test:coverage    # semua test dan laporan coverage
+```
+| Jenis | Folder | Yang diuji |
+|---|---|---|
+| Unit | `tests/unit` | Alur status, validasi, middleware auth, errorHandler, authService dengan repository tiruan |
+| Integration | `tests/integration` | Auth, CRUD, hak akses, alur pesanan sampai selesai, konsistensi data, rate limiting |
 
 ## Endpoint
 ### Auth
@@ -138,3 +159,7 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Repository** (`ec437e3`): semua query dipindah ke satu lapisan.
 - **Service dan controller** (`ed24e79`, `8012404`, `8eccc79`): aturan bisnis dipisah dari controller, perubahan status memakai transaksi dan penguncian baris.
 - **Pembersihan** (`0e3759a`): koneksi dan skema MySQL lama dihapus.
+
+**22 Desember 2026: rate limiting dan testing**
+- **Keamanan request** (`b496ac2`): rate limiting umum dan khusus login gagal, header keamanan dengan Helmet.
+- **Testing** (`47d94dd`, `de5d1b6`, `0eec7d4`, `69a62ca`, `fd57c43`): konfigurasi Jest dengan database terpisah, unit test, integration test, dan test rate limiting.
