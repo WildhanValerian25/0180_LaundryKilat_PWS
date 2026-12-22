@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const pesanan = require('../controllers/pesananController');
 const { verifyToken, authorizeRoles } = require('../middleware/auth');
+const validasiId = require('../middleware/validasiId');
+
+router.param('id', validasiId);
 
 router.use(verifyToken);
 

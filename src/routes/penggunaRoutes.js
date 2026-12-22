@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const pengguna = require('../controllers/penggunaController');
 const { verifyToken, authorizeRoles } = require('../middleware/auth');
+const validasiId = require('../middleware/validasiId');
+
+router.param('id', validasiId);
 
 // Semua endpoint pengguna khusus admin
 router.use(verifyToken, authorizeRoles('admin'));
