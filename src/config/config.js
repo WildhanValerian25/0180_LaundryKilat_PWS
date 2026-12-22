@@ -11,4 +11,7 @@ const config = {
   logging: false,
 };
 
-module.exports = { development: config, test: config, production: config };
+// Test memakai database terpisah supaya data asli tidak tersentuh
+const test = { ...config, database: `${process.env.DB_NAME}_test` };
+
+module.exports = { development: config, test, production: config };
