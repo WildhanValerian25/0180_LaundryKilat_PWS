@@ -33,13 +33,15 @@ tailscale funnel --bg 8088
 tailscale funnel status
 ```
 
-## Memindahkan gateway
-Ganti `UPSTREAM_URL` di project gateway Vercel, lalu Redeploy:
+## Gateway
+Jalur ini memakai project Vercel terpisah, supaya link utama tetap hidup saat laptop mati:
 
-| Tujuan | `UPSTREAM_URL` |
+| Project Vercel | `UPSTREAM_URL` |
 |---|---|
-| API di Vercel (selalu menyala) | `https://0180-laundry-kilat-api.vercel.app` |
-| Server laptop | alamat `https://...ts.net` dari `tailscale funnel status` |
+| `0180-laundry-kilat-pws` (utama) | `https://0180-laundry-kilat-api.vercel.app` |
+| `0180-laundry-kilat-tailscale` (demo) | `https://laundry-kilat.tail540c15.ts.net` |
+
+Pemeriksaan: buka https://0180-laundry-kilat-tailscale.vercel.app/api/health
 
 ## Mematikan
 ```powershell

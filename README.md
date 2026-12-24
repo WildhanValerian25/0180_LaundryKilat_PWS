@@ -12,6 +12,7 @@ REST API untuk aplikasi Laundry Kilat (Express.js + PostgreSQL + Sequelize + JWT
 | Alamat utama (gateway) | https://0180-laundry-kilat-pws.vercel.app |
 | Dokumentasi Swagger | https://0180-laundry-kilat-pws.vercel.app/api-docs |
 | Pemeriksaan server | https://0180-laundry-kilat-pws.vercel.app/api/health |
+| Jalur demo Tailscale | https://0180-laundry-kilat-tailscale.vercel.app |
 
 Cara mencoba: buka Swagger, jalankan **Login**, salin `accessToken`, klik **Authorize**, lalu tempel tokennya.
 
@@ -63,6 +64,10 @@ Format respons: `{ "message": "...", "data": ... }`
 Yang berjalan sekarang:
 ```
 Swagger / Postman -> Gateway (Vercel) -> API (Vercel) -> PostgreSQL (Neon)
+```
+Jalur kedua untuk demo, dengan laptop sebagai server (hanya hidup saat laptop menyala, panduan di [deploy/laptop/README.md](deploy/laptop/README.md)):
+```
+Swagger / Postman -> Gateway (Vercel) -> Tailscale Funnel -> Nginx -> API (PM2) -> PostgreSQL (Neon)
 ```
 Alternatif dengan VPS, skripnya sudah disiapkan di `deploy/` tetapi belum dipasang:
 ```
@@ -229,3 +234,6 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Diagram** (`47ad78e`): ERD, skema tabel PostgreSQL, dan use case tiap aktor.
 - **Database online** (`cefa4b2`): dukungan `DATABASE_URL` dan skrip untuk menjalankan API di Vercel dengan PostgreSQL Neon.
 - **Deployment online**: gateway dan API berjalan di Vercel, terhubung ke PostgreSQL Neon, dan sudah diuji sampai login.
+
+**25 Desember 2026: server laptop dengan Tailscale**
+- **Server laptop** (`27b45fa`): Tailscale Funnel, Nginx sebagai reverse proxy, dan PM2 di Windows, diakses lewat gateway terpisah.
