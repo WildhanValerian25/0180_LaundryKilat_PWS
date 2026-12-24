@@ -1,0 +1,3 @@
+# Skrip Linux harus memakai akhir baris LF
+*.sh text eol=lf
+*.conf text eol=lf
