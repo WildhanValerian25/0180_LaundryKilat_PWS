@@ -73,3 +73,23 @@ exports.profil = async (userId) => {
   const { id, nama, email, no_hp, role } = user;
   return { id, nama, email, no_hp, role };
 };
+
+// Ubah profil sendiri, password hanya diganti jika password_baru diisi
+exports.ubahProfil = async (userId, { nama, no_hp, password_lama, password_baru }) => {
+  if (!teksTerisi(nama)) throw httpError(400, 'Nama wajib diisi');
+  const user = await userRepository.ambilDenganPassword(userId);
+  if (!user) throw httpError(404, 'Akun tidak ditemukan');
+
+  const data = { nama: nama.trim(), no_hp: no_hp || null };
+  if (password_baru) {
+    if (typeof password_baru !== 'string' || password_baru.length < 6) {
+      throw httpError(400, 'Password baru minimal 6 karakter');
+    }
+    if (!teksTerisi(password_lama) || !(await bcrypt.compare(password_lama, user.password))) {
+      throw httpError(400, 'Password lama salah');
+    }
+    data.password = await bcrypt.hash(password_baru, 10);
+  }
+  await userRepository.ubah(userId, data);
+  return { id: user.id, nama: data.nama, email: user.email, no_hp: data.no_hp, role: user.role };
+};

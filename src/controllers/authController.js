@@ -30,3 +30,9 @@ exports.me = asyncHandler(async (req, res) => {
   const data = await authService.profil(req.user.id);
   res.json({ message: 'Data user', data });
 });
+
+// PUT /api/auth/me
+exports.updateMe = asyncHandler(async (req, res) => {
+  const data = await authService.ubahProfil(req.user.id, req.body);
+  res.json({ message: 'Profil berhasil diperbarui', data });
+});

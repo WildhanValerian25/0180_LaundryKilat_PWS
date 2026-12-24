@@ -16,6 +16,9 @@ exports.ambilById = (id) => User.findByPk(id, { attributes: TANPA_PASSWORD });
 // Hanya untuk login, karena ikut mengambil hash password
 exports.ambilByEmail = (email) => User.findOne({ where: { email } });
 
+// Hanya untuk ganti password, karena ikut mengambil hash password
+exports.ambilDenganPassword = (id) => User.findByPk(id);
+
 exports.ambilKurir = (id) => User.findOne({ where: { id, role: 'kurir' }, attributes: TANPA_PASSWORD });
 
 exports.tambah = (data) => User.create(data);
