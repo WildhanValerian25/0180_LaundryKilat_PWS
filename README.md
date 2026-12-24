@@ -47,7 +47,21 @@ Format respons: `{ "message": "...", "data": ... }`
 | 404 | Data atau endpoint tidak ditemukan |
 | 409 | Data bentrok (sudah terdaftar atau masih dipakai) |
 | 429 | Terlalu banyak request atau percobaan login |
+| 502 / 504 | Gateway tidak bisa menghubungi API atau terlalu lama |
 | 500 | Kesalahan server (detailnya hanya dicatat di log server) |
+
+## Arsitektur Deployment
+```
+Android / Postman -> Gateway (Vercel) -> Tailscale Funnel -> Nginx -> API (PM2) -> PostgreSQL
+```
+| Bagian | Tugas |
+|---|---|
+| `gateway/` | Rate limiting, memeriksa access token, meneruskan request ke endpoint yang terdaftar |
+| `src/middleware/gateway.js` | API di VPS hanya menerima request yang membawa `GATEWAY_KEY` |
+| `deploy/` | Skrip pemasangan VPS, konfigurasi Nginx, dan panduan lengkap |
+| `ecosystem.config.js` | PM2 menyalakan ulang API jika mati |
+
+Panduan langkah demi langkah ada di [deploy/README.md](deploy/README.md).
 
 ## Dokumentasi API
 | Jenis | Lokasi |
@@ -63,6 +77,7 @@ Di Postman, isi variabel `password`, lalu jalankan **Login**. Token tersimpan ot
 |---|---|---|
 | 500 request per 15 menit per IP | Semua `/api` | `BATAS_REQUEST` |
 | 10 login gagal per 15 menit per IP | `/api/auth/login` | `BATAS_LOGIN_GAGAL` |
+| 100 request per menit per IP | Gateway | `BATAS_GATEWAY` di Vercel |
 
 Login yang berhasil tidak mengurangi jatah. Jika batas habis, API menjawab 429.
 
@@ -76,9 +91,11 @@ npm run test:coverage    # semua test dan laporan coverage
 | Jenis | Folder | Yang diuji |
 |---|---|---|
 | Unit | `tests/unit` | Alur status, validasi, middleware auth, errorHandler, authService dengan repository tiruan, kelengkapan dokumentasi |
-| Integration | `tests/integration` | Auth, CRUD, hak akses, alur pesanan sampai selesai, aturan SRS, konsistensi data, rate limiting |
+| Integration | `tests/integration` | Auth, CRUD, hak akses, alur pesanan sampai selesai, aturan SRS, konsistensi data, rate limiting, gateway sampai database |
 
 ## Endpoint
+`GET /api/health` (publik) memeriksa server dan database.
+
 ### Auth
 | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|
@@ -180,3 +197,9 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Test aturan SRS** (`256f12b`).
 - **Swagger** (`0ff9e0d`): dokumentasi 35 endpoint, dijaga test supaya selalu sama dengan route.
 - **Postman Collection** (`6d89045`): seluruh endpoint, token otomatis, dan contoh error.
+
+**24 Desember 2026: gateway dan persiapan deployment**
+- **Pemeriksaan server dan kunci gateway** (`e8e527a`): endpoint `/api/health`, API hanya bisa diakses lewat gateway, rate limiting dihitung per pengguna.
+- **Gateway Vercel** (`d102476`): rate limiting, validasi token, dan routing ke VPS.
+- **Test gateway** (`d22b13a`): alur client, gateway, API, sampai PostgreSQL.
+- **Konfigurasi VPS** (`cc0181d`): skrip pemasangan, PM2, Nginx, dan panduan Tailscale.
