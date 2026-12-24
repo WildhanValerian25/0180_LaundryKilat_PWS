@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const docsRoutes = require('./routes/docsRoutes');
 const authRoutes = require('./routes/authRoutes');
 const layananRoutes = require('./routes/layananRoutes');
 const alamatRoutes = require('./routes/alamatRoutes');
@@ -15,12 +16,15 @@ const app = express();
 // Supaya IP asli pengguna terbaca saat server berada di belakang Nginx
 app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 
+// Dipasang sebelum helmet, karena helmet memblokir skrip dari CDN
+app.use(docsRoutes);
+
 app.use(helmet());
 app.use(cors());
 app.use('/api', batasRequest);
 app.use(express.json());
 
-app.get('/', (req, res) => res.json({ message: 'Laundry Kilat API berjalan' }));
+app.get('/', (req, res) => res.json({ message: 'Laundry Kilat API berjalan', data: { dokumentasi: '/api-docs' } }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/layanan', layananRoutes);
