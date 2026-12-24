@@ -1,0 +1,1720 @@
+{
+  "info": {
+    "name": "Laundry Kilat API - PWS",
+    "description": "Isi variabel password, jalankan Login, lalu token tersimpan otomatis untuk request lain.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "email",
+      "value": "admin@kilat.com"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registrasi pelanggan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Akses: publik",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\",\n  \"no_hp\": \"081234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login, menghasilkan access dan refresh token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Akses: publik",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));",
+                  "if (pm.response.code === 200) {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.collectionVariables.set('token', data.accessToken);",
+                  "  pm.collectionVariables.set('refresh_token', data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Minta access token baru",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Akses: publik",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout, refresh token dihapus",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Akses: publik",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat profil sendiri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah profil sendiri, password opsional",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Akses: semua role yang login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi\",\n  \"no_hp\": \"081234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Layanan",
+      "item": [
+        {
+          "name": "Daftar dan cari layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/layanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "layanan"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah layanan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/layanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "layanan"
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_layanan\": \"Kilat 3 Jam\",\n  \"durasi_jam\": 3,\n  \"harga_per_kg\": 15000,\n  \"deskripsi\": \"Selesai dalam 3 jam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/layanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "layanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah layanan",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/layanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "layanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_layanan\": \"Kilat 3 Jam\",\n  \"durasi_jam\": 3,\n  \"harga_per_kg\": 15000,\n  \"deskripsi\": \"Selesai dalam 3 jam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus layanan yang belum pernah dipakai",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/layanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "layanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alamat",
+      "item": [
+        {
+          "name": "Daftar alamat milik sendiri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/alamat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alamat"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Akses: pelanggan"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah alamat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/alamat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alamat"
+              ]
+            },
+            "description": "Akses: pelanggan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Kos\",\n  \"alamat_lengkap\": \"Jl. Mawar No. 1\",\n  \"catatan\": \"Pagar hijau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail alamat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: pelanggan"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah alamat",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: pelanggan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Kos\",\n  \"alamat_lengkap\": \"Jl. Mawar No. 1\",\n  \"catatan\": \"Pagar hijau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus alamat yang belum pernah dipakai",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: pelanggan"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pesanan",
+      "item": [
+        {
+          "name": "Daftar pesanan sesuai role, bisa dicari dengan nomor pesanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Saring berdasarkan status",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat pesanan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan"
+              ]
+            },
+            "description": "Akses: pelanggan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"layanan_id\": 1,\n  \"alamat_id\": 1,\n  \"catatan\": \"Jangan pakai pewangi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail pesanan, riwayat status, dan jadwal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin mengisi berat, pelanggan mengubah isi pesanan",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin, pelanggan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"berat_kg\": 2.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus pesanan yang dibatalkan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat status pesanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id/log",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id",
+                "log"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: semua role yang login"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah status sesuai alur",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"dicuci\",\n  \"keterangan\": \"Mulai dicuci\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan pesanan sebelum dijemput",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/:id/batal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                ":id",
+                "batal"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: pelanggan"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jadwal",
+      "item": [
+        {
+          "name": "Daftar jadwal, kurir hanya melihat tugasnya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "dijadwalkan, berjalan, selesai",
+                  "disabled": true
+                },
+                {
+                  "key": "jenis",
+                  "value": "",
+                  "description": "jemput, antar",
+                  "disabled": true
+                },
+                {
+                  "key": "tanggal",
+                  "value": "",
+                  "description": "Tanggal WIB, format YYYY-MM-DD",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Akses: admin, kurir"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tugaskan kurir",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal"
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pesanan_id\": 1,\n  \"kurir_id\": 2,\n  \"jenis\": \"jemput\",\n  \"waktu_jadwal\": \"2026-12-26 10:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail jadwal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin, kurir"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ganti kurir atau waktu sebelum berjalan",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kurir_id\": 2,\n  \"waktu_jadwal\": \"2026-12-26 13:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus jadwal yang belum berjalan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mulai atau selesaikan tugas, status pesanan ikut berubah",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/jadwal/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jadwal",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: kurir",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"berjalan\",\n  \"foto_bukti\": \"bukti.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pengguna",
+      "item": [
+        {
+          "name": "Daftar pengguna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pengguna",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pengguna"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "description": "admin, kurir, pelanggan",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah akun",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pengguna",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pengguna"
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Kurir Baru\",\n  \"email\": \"kurirbaru@kilat.com\",\n  \"password\": \"rahasia123\",\n  \"no_hp\": \"081234567890\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail pengguna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pengguna/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pengguna",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah akun, password opsional",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pengguna/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pengguna",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Kurir Baru\",\n  \"no_hp\": \"081234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus akun tanpa riwayat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pengguna/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pengguna",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Akses: admin"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format respons message dan data', () => pm.expect(pm.response.json()).to.have.all.keys('message', 'data'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contoh Error",
+      "item": [
+        {
+          "name": "400 JSON rusak",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 ID bukan angka",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan/abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan",
+                "abc"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 Tanpa token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pesanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pesanan"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 Password salah",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@kilat.com\",\n  \"password\": \"salah123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 Endpoint tidak ada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ngawur",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ngawur"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
