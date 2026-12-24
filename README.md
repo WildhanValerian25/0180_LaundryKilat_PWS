@@ -63,6 +63,15 @@ Android / Postman -> Gateway (Vercel) -> Tailscale Funnel -> Nginx -> API (PM2) 
 
 Panduan langkah demi langkah ada di [deploy/README.md](deploy/README.md).
 
+## Diagram
+| Diagram | Gambar |
+|---|---|
+| ERD (notasi Chen) | [docs/erd.png](docs/erd.png) |
+| Skema tabel PostgreSQL | [docs/skema-tabel.png](docs/skema-tabel.png) |
+| Use case | [Pelanggan](docs/usecase-pelanggan.png), [Admin](docs/usecase-admin.png), [Kurir](docs/usecase-kurir.png) |
+
+![Skema tabel](docs/skema-tabel.png)
+
 ## Dokumentasi API
 | Jenis | Lokasi |
 |---|---|
@@ -203,3 +212,4 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Gateway Vercel** (`d102476`): rate limiting, validasi token, dan routing ke VPS.
 - **Test gateway** (`d22b13a`): alur client, gateway, API, sampai PostgreSQL.
 - **Konfigurasi VPS** (`cc0181d`): skrip pemasangan, PM2, Nginx, dan panduan Tailscale.
+- **Diagram** (`47ad78e`): ERD, skema tabel PostgreSQL, dan use case tiap aktor.
