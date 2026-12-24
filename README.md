@@ -213,3 +213,4 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Test gateway** (`d22b13a`): alur client, gateway, API, sampai PostgreSQL.
 - **Konfigurasi VPS** (`cc0181d`): skrip pemasangan, PM2, Nginx, dan panduan Tailscale.
 - **Diagram** (`47ad78e`): ERD, skema tabel PostgreSQL, dan use case tiap aktor.
+- **Database online** (`cefa4b2`): dukungan `DATABASE_URL` dan skrip untuk menjalankan API di Vercel dengan PostgreSQL Neon.
