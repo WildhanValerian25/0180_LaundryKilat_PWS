@@ -6,6 +6,15 @@ REST API untuk aplikasi Laundry Kilat (Express.js + PostgreSQL + Sequelize + JWT
 **Repository Mobile (PAM):** 0180_LaundryKilat
 **Repository API awal (PAM):** 0180_API_LaundryKilat
 
+## Link Online
+| Bagian | Alamat |
+|---|---|
+| Alamat utama (gateway) | https://0180-laundry-kilat-pws.vercel.app |
+| Dokumentasi Swagger | https://0180-laundry-kilat-pws.vercel.app/api-docs |
+| Pemeriksaan server | https://0180-laundry-kilat-pws.vercel.app/api/health |
+
+Cara mencoba: buka Swagger, jalankan **Login**, salin `accessToken`, klik **Authorize**, lalu tempel tokennya.
+
 ## Cara Menjalankan
 1. Pastikan PostgreSQL menyala
 2. Salin `.env.example` menjadi `.env`, lalu isi password PostgreSQL, secret JWT, dan `SEED_PASSWORD`
@@ -51,15 +60,20 @@ Format respons: `{ "message": "...", "data": ... }`
 | 500 | Kesalahan server (detailnya hanya dicatat di log server) |
 
 ## Arsitektur Deployment
+Yang berjalan sekarang:
 ```
-Android / Postman -> Gateway (Vercel) -> Tailscale Funnel -> Nginx -> API (PM2) -> PostgreSQL
+Swagger / Postman -> Gateway (Vercel) -> API (Vercel) -> PostgreSQL (Neon)
+```
+Alternatif dengan VPS, skripnya sudah disiapkan di `deploy/` tetapi belum dipasang:
+```
+Swagger / Postman -> Gateway (Vercel) -> Tailscale Funnel -> Nginx -> API (PM2) -> PostgreSQL
 ```
 | Bagian | Tugas |
 |---|---|
 | `gateway/` | Rate limiting, memeriksa access token, meneruskan request ke endpoint yang terdaftar |
-| `src/middleware/gateway.js` | API di VPS hanya menerima request yang membawa `GATEWAY_KEY` |
+| `src/middleware/gateway.js` | API hanya menerima request yang membawa `GATEWAY_KEY` |
 | `deploy/` | Skrip pemasangan VPS, konfigurasi Nginx, dan panduan lengkap |
-| `ecosystem.config.js` | PM2 menyalakan ulang API jika mati |
+| `ecosystem.config.js` | PM2 menyalakan ulang API jika mati (untuk VPS) |
 
 Panduan langkah demi langkah ada di [deploy/README.md](deploy/README.md).
 
@@ -214,3 +228,4 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 - **Konfigurasi VPS** (`cc0181d`): skrip pemasangan, PM2, Nginx, dan panduan Tailscale.
 - **Diagram** (`47ad78e`): ERD, skema tabel PostgreSQL, dan use case tiap aktor.
 - **Database online** (`cefa4b2`): dukungan `DATABASE_URL` dan skrip untuk menjalankan API di Vercel dengan PostgreSQL Neon.
+- **Deployment online**: gateway dan API berjalan di Vercel, terhubung ke PostgreSQL Neon, dan sudah diuji sampai login.
