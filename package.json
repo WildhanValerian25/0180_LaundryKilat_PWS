@@ -12,7 +12,10 @@
     "db:seed": "sequelize-cli db:seed:all",
     "test": "jest --runInBand",
     "test:unit": "jest tests/unit",
-    "test:coverage": "jest --runInBand --coverage"
+    "test:coverage": "jest --runInBand --coverage",
+    "online:env": "node scripts/buatEnvOnline.js",
+    "online:migrate": "node --env-file=.env.online node_modules/sequelize-cli/lib/sequelize db:migrate",
+    "online:seed": "node --env-file=.env.online node_modules/sequelize-cli/lib/sequelize db:seed:all"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

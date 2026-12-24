@@ -73,3 +73,15 @@ Buka link yang muncul untuk login dan mengaktifkan Funnel. Catat alamat `https:/
 | 503 di `/api/health` | `sudo service postgresql status` |
 | 403 dari gateway | `GATEWAY_KEY` di Vercel dan VPS berbeda |
 | 401 padahal baru login | `JWT_ACCESS_SECRET` di Vercel dan VPS berbeda |
+
+## Alternatif tanpa VPS: API di Vercel dan database Neon
+```
+Android / Swagger -> Gateway (Vercel) -> API (Vercel) -> PostgreSQL (Neon)
+```
+1. Buat project di Neon, lalu jalankan `npm run online:env` di laptop.
+2. Isi `DATABASE_URL` dan `SEED_PASSWORD` di `.env.online`. File ini tidak ikut ke GitHub.
+3. Jalankan `npm run online:migrate`, lalu `npm run online:seed` satu kali.
+4. Impor repository ini sekali lagi di Vercel dengan Root Directory `./`, lalu tempel isi `.env.online` ke Environment Variables, kecuali `SEED_PASSWORD`.
+5. Di project gateway, isi `UPSTREAM_URL` dengan alamat API, serta `GATEWAY_KEY` dan `JWT_ACCESS_SECRET` yang sama, lalu Redeploy.
+
+Pindah ke VPS cukup dengan mengganti ketiga nilai di project gateway.
