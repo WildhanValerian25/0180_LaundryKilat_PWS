@@ -1,7 +1,7 @@
 const asyncHandler = require('../utils/asyncHandler');
 const jadwalService = require('../services/jadwalService');
 
-// GET /api/jadwal?search=&status=&jenis=
+// GET /api/jadwal?search=&status=&jenis=&tanggal=
 exports.getAll = asyncHandler(async (req, res) => {
   const data = await jadwalService.daftar(req.query, req.user);
   res.json({ message: 'Daftar jadwal antar-jemput', data });

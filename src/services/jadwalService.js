@@ -46,11 +46,21 @@ const parseWaktu = (waktu) => {
 };
 exports.parseWaktu = parseWaktu;
 
-exports.daftar = ({ search = '', status, jenis }, user) => {
+// Ubah tanggal YYYY-MM-DD menjadi rentang satu hari penuh dalam WIB (FR-JDW-05)
+const rentangHari = (tanggal) => {
+  const awal = new Date(`${tanggal}T00:00:00+07:00`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || Number.isNaN(awal.getTime())) {
+    throw httpError(400, 'Tanggal harus berformat YYYY-MM-DD');
+  }
+  return { awal, akhir: new Date(awal.getTime() + 24 * 60 * 60 * 1000) };
+};
+
+exports.daftar = ({ search = '', status, jenis, tanggal }, user) => {
   if (status) wajibPilihan(status, STATUS_JADWAL, 'Status');
   if (jenis) wajibPilihan(jenis, JENIS_VALID, 'Jenis');
   const kurirId = user.role === 'kurir' ? user.id : undefined;
-  return jadwalRepository.cari({ search, status, jenis, kurirId });
+  const rentang = tanggal ? rentangHari(tanggal) : undefined;
+  return jadwalRepository.cari({ search, status, jenis, kurirId, rentang });
 };
 
 exports.detail = ambilSesuaiRole;

@@ -27,7 +27,7 @@ const ratakan = (jadwal) => {
   };
 };
 
-exports.cari = async ({ search, status, jenis, kurirId }) => {
+exports.cari = async ({ search, status, jenis, kurirId, rentang }) => {
   const where = {
     [Op.or]: [
       { '$pesanan.pelanggan.nama$': { [Op.iLike]: `%${search}%` } },
@@ -38,6 +38,7 @@ exports.cari = async ({ search, status, jenis, kurirId }) => {
   if (status) where.status = status;
   if (jenis) where.jenis = jenis;
   if (kurirId) where.kurir_id = kurirId;
+  if (rentang) where.waktu_jadwal = { [Op.gte]: rentang.awal, [Op.lt]: rentang.akhir };
   const rows = await Jadwal.findAll({ where, include: RELASI, order: [['waktu_jadwal', 'ASC']] });
   return rows.map(ratakan);
 };
