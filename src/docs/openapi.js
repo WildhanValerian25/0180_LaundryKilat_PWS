@@ -8,6 +8,7 @@ const PESAN_ERROR = {
   404: 'Data tidak ditemukan',
   409: 'Data bentrok atau masih dipakai',
   429: 'Terlalu banyak request',
+  503: 'Database tidak terhubung',
 };
 
 const teks = (example) => ({ type: 'string', example });
@@ -80,8 +81,11 @@ module.exports = {
   },
   servers: [{ url: '/', description: 'Server ini' }],
   security: [{ bearerAuth: [] }],
-  tags: ['Auth', 'Layanan', 'Alamat', 'Pesanan', 'Jadwal', 'Pengguna'].map((name) => ({ name })),
+  tags: ['Sistem', 'Auth', 'Layanan', 'Alamat', 'Pesanan', 'Jadwal', 'Pengguna'].map((name) => ({ name })),
   paths: {
+    '/api/health': {
+      get: operasi('Sistem', 'Periksa server dan database', { publik: true, error: [503] }),
+    },
     '/api/auth/register': {
       post: operasi('Auth', 'Registrasi pelanggan', {
         publik: true,

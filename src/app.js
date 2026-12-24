@@ -2,12 +2,14 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const docsRoutes = require('./routes/docsRoutes');
+const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const layananRoutes = require('./routes/layananRoutes');
 const alamatRoutes = require('./routes/alamatRoutes');
 const pesananRoutes = require('./routes/pesananRoutes');
 const jadwalRoutes = require('./routes/jadwalRoutes');
 const penggunaRoutes = require('./routes/penggunaRoutes');
+const { cekGateway } = require('./middleware/gateway');
 const { batasRequest } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -21,7 +23,8 @@ app.use(docsRoutes);
 
 app.use(helmet());
 app.use(cors());
-app.use('/api', batasRequest);
+app.use('/api/health', healthRoutes);
+app.use('/api', cekGateway, batasRequest);
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Laundry Kilat API berjalan', data: { dokumentasi: '/api-docs' } }));

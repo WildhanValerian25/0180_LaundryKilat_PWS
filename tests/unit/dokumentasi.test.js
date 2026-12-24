@@ -1,6 +1,7 @@
 const openapi = require('../../src/docs/openapi');
 
 const AWALAN = {
+  healthRoutes: '/api/health',
   authRoutes: '/api/auth',
   layananRoutes: '/api/layanan',
   alamatRoutes: '/api/alamat',

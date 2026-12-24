@@ -1,4 +1,4 @@
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 const LIMA_BELAS_MENIT = 15 * 60 * 1000;
 
@@ -8,6 +8,8 @@ const buatPembatas = (maks, pesan, opsi = {}) =>
     limit: maks,
     standardHeaders: 'draft-7', // sisa kuota dikirim lewat header RateLimit
     legacyHeaders: false,
+    // Lewat gateway: hitung per pengguna, bukan per gateway
+    keyGenerator: (req) => ipKeyGenerator(req.ipPengguna || req.ip),
     handler: (req, res) => res.status(429).json({ message: pesan, data: null }),
     ...opsi,
   });
