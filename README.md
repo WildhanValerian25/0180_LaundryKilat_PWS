@@ -49,6 +49,15 @@ Format respons: `{ "message": "...", "data": ... }`
 | 429 | Terlalu banyak request atau percobaan login |
 | 500 | Kesalahan server (detailnya hanya dicatat di log server) |
 
+## Dokumentasi API
+| Jenis | Lokasi |
+|---|---|
+| Swagger UI | `http://localhost:3000/api-docs` |
+| OpenAPI (JSON) | `http://localhost:3000/api-docs.json` |
+| Postman Collection | `postman/LaundryKilat.postman_collection.json` |
+
+Di Postman, isi variabel `password`, lalu jalankan **Login**. Token tersimpan otomatis untuk request lain. Folder **Contoh Error** berisi contoh respons 400, 401, dan 404.
+
 ## Rate Limiting
 | Batas | Berlaku untuk | Pengaturan di `.env` |
 |---|---|---|
@@ -66,8 +75,8 @@ npm run test:coverage    # semua test dan laporan coverage
 ```
 | Jenis | Folder | Yang diuji |
 |---|---|---|
-| Unit | `tests/unit` | Alur status, validasi, middleware auth, errorHandler, authService dengan repository tiruan |
-| Integration | `tests/integration` | Auth, CRUD, hak akses, alur pesanan sampai selesai, konsistensi data, rate limiting |
+| Unit | `tests/unit` | Alur status, validasi, middleware auth, errorHandler, authService dengan repository tiruan, kelengkapan dokumentasi |
+| Integration | `tests/integration` | Auth, CRUD, hak akses, alur pesanan sampai selesai, aturan SRS, konsistensi data, rate limiting |
 
 ## Endpoint
 ### Auth
@@ -78,6 +87,7 @@ npm run test:coverage    # semua test dan laporan coverage
 | POST | /api/auth/refresh | Publik | Access token baru |
 | POST | /api/auth/logout | Publik | Hapus refresh token |
 | GET | /api/auth/me | Login | Profil user |
+| PUT | /api/auth/me | Login | Ubah profil sendiri (nama, no HP, password) |
 
 ### Layanan Express
 | Method | Endpoint | Akses | Keterangan |
@@ -100,21 +110,21 @@ npm run test:coverage    # semua test dan laporan coverage
 ### Pesanan
 | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|
-| GET | /api/pesanan?search=&status= | Login | Admin: semua, pelanggan: miliknya, kurir: yang ditugaskan |
+| GET | /api/pesanan?search=&status= | Login | Bisa dicari dengan nomor pesanan. Admin: semua, pelanggan: miliknya, kurir: yang ditugaskan |
 | GET | /api/pesanan/:id | Login | Detail + riwayat status + jadwal |
 | GET | /api/pesanan/:id/log | Login | Riwayat status (log_status) |
 | POST | /api/pesanan | Pelanggan | Buat pesanan |
-| PUT | /api/pesanan/:id | Pelanggan, Admin | Pelanggan: ubah sebelum dijemput. Admin: isi berat → total & estimasi otomatis |
+| PUT | /api/pesanan/:id | Pelanggan, Admin | Pelanggan: ubah sebelum dijemput. Admin: isi berat → total harga otomatis |
 | PATCH | /api/pesanan/:id/status | Admin | Ubah status sesuai alur |
 | PATCH | /api/pesanan/:id/batal | Pelanggan | Batalkan sebelum dijemput |
-| DELETE | /api/pesanan/:id | Admin | Hapus pesanan selesai/dibatalkan |
+| DELETE | /api/pesanan/:id | Admin | Hapus pesanan yang dibatalkan |
 
-Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar → selesai` (atau `dibatalkan` sebelum dijemput).
+Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar → selesai` (atau `dibatalkan` sebelum dijemput). Estimasi selesai dihitung saat cucian dijemput, yaitu waktu jemput + durasi layanan.
 
 ### Jadwal Antar-Jemput
 | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|
-| GET | /api/jadwal?search=&status=&jenis= | Admin, Kurir | Admin: semua, kurir: tugasnya |
+| GET | /api/jadwal?search=&status=&jenis=&tanggal= | Admin, Kurir | Admin: semua, kurir: tugasnya |
 | GET | /api/jadwal/:id | Admin, Kurir | Detail jadwal |
 | POST | /api/jadwal | Admin | Tugaskan kurir (jemput/antar) |
 | PUT | /api/jadwal/:id | Admin | Ganti kurir/waktu selama belum berjalan |
@@ -163,3 +173,10 @@ Alur status: `menunggu_jemput → dijemput → dicuci → siap_antar → diantar
 **22 Desember 2026: rate limiting dan testing**
 - **Keamanan request** (`b496ac2`): rate limiting umum dan khusus login gagal, header keamanan dengan Helmet.
 - **Testing** (`47d94dd`, `de5d1b6`, `0eec7d4`, `69a62ca`, `fd57c43`): konfigurasi Jest dengan database terpisah, unit test, integration test, dan test rate limiting.
+
+**24 Desember 2026: penyesuaian SRS dan dokumentasi API**
+- **Aturan pesanan** (`71c65b1`): estimasi selesai dihitung saat dijemput (FR-PSN-07), pencarian nomor pesanan (FR-PSN-05), hanya pesanan yang dibatalkan yang bisa dihapus (FR-PSN-04).
+- **Jadwal dan profil** (`1ae0d85`, `ed9475a`): filter jadwal per tanggal menurut WIB (FR-JDW-05), endpoint ubah profil.
+- **Test aturan SRS** (`256f12b`).
+- **Swagger** (`0ff9e0d`): dokumentasi 35 endpoint, dijaga test supaya selalu sama dengan route.
+- **Postman Collection** (`6d89045`): seluruh endpoint, token otomatis, dan contoh error.
