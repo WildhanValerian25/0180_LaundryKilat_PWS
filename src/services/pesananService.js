@@ -36,7 +36,13 @@ const pindahStatus = async (pesanan, statusBaru, userId, keterangan, transaction
   if (!bolehUbah(pesanan.status, statusBaru)) {
     throw httpError(400, `Status tidak bisa diubah dari ${pesanan.status} ke ${statusBaru}`);
   }
-  await pesananRepository.ubah(pesanan, { status: statusBaru }, transaction);
+  const perubahan = { status: statusBaru };
+  // Estimasi selesai = waktu cucian dijemput + durasi layanan (FR-PSN-07)
+  if (statusBaru === 'dijemput') {
+    const layanan = await layananRepository.ambilById(pesanan.layanan_id);
+    perubahan.estimasi_selesai = new Date(Date.now() + layanan.durasi_jam * SATU_JAM);
+  }
+  await pesananRepository.ubah(pesanan, perubahan, transaction);
   await logStatusRepository.tambah(
     { pesanan_id: pesanan.id, status: statusBaru, keterangan: keterangan || null, diubah_oleh: userId },
     transaction
@@ -112,7 +118,7 @@ exports.ubahOlehPelanggan = async (id, body, user) => {
   });
 };
 
-// Admin mengisi berat, lalu total harga dan estimasi selesai dihitung otomatis
+// Admin mengisi berat, lalu total harga dihitung otomatis
 exports.isiBerat = async (id, body, user) => {
   const detail = await ambilSesuaiRole(id, user);
   const berat = Number(body.berat_kg);
@@ -123,11 +129,7 @@ exports.isiBerat = async (id, body, user) => {
     if (!['dijemput', 'dicuci'].includes(pesanan.status)) {
       throw httpError(400, 'Berat hanya bisa diisi setelah cucian dijemput');
     }
-    const data = {
-      berat_kg: berat,
-      total_harga: berat * detail.harga_per_kg,
-      estimasi_selesai: new Date(Date.now() + detail.durasi_jam * SATU_JAM),
-    };
+    const data = { berat_kg: berat, total_harga: berat * detail.harga_per_kg };
     await pesananRepository.ubah(pesanan, data, t);
     return { id: pesanan.id, ...data };
   });
@@ -152,10 +154,11 @@ exports.batal = async (id, { keterangan }, user) =>
     return { id: pesanan.id, status: 'dibatalkan' };
   });
 
+// Hanya pesanan yang dibatalkan yang boleh dihapus (FR-PSN-04)
 exports.hapus = async (id, user) => {
   const pesanan = await ambilSesuaiRole(id, user);
-  if (!['selesai', 'dibatalkan'].includes(pesanan.status)) {
-    throw httpError(409, 'Hanya pesanan selesai atau dibatalkan yang bisa dihapus');
+  if (pesanan.status !== 'dibatalkan') {
+    throw httpError(409, 'Hanya pesanan yang dibatalkan yang bisa dihapus');
   }
   await pesananRepository.hapus(id);
 };

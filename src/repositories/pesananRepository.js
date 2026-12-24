@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { Pesanan, Layanan, User, Alamat, Jadwal } = require('../models');
+const { idValid } = require('../utils/validasi');
 
 const RELASI = [
   { model: Layanan, as: 'layanan', attributes: ['nama_layanan', 'durasi_jam', 'harga_per_kg'] },
@@ -28,6 +29,9 @@ exports.cari = async ({ search, status, pelangganId, ids }) => {
       { '$alamat.label$': { [Op.iLike]: `%${search}%` } },
     ],
   };
+  // Bisa juga dicari dengan nomor pesanan, contoh "12" atau "#12" (FR-PSN-05)
+  const nomor = Number(String(search).trim().replace('#', ''));
+  if (idValid(nomor)) where[Op.or].push({ id: nomor });
   if (status) where.status = status;
   if (pelangganId) where.pelanggan_id = pelangganId;
   if (ids) where.id = ids;
