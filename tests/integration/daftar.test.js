@@ -89,7 +89,7 @@ describe('Perubahan pesanan dan alamat', () => {
     expect(detail.body.data.catatan).toBe('Jangan pakai pewangi');
   });
 
-  test('pesanan aktif tidak bisa dihapus, yang dibatalkan bisa', async () => {
+  test('FR-PSN-04: pesanan aktif tidak bisa dihapus, yang dibatalkan bisa', async () => {
     const url = `/api/pesanan/${pesananId}`;
     expect((await kirim('delete', url, admin)).status).toBe(409);
     await kirim('patch', `${url}/batal`, pelanggan, {});
